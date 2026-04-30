@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover" />
+  <title>Тренажёр по работам на высоте</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Высота Тренажёр" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2301696f'/><text x='50' y='68' font-family='system-ui' font-size='52' fill='white' text-anchor='middle' font-weight='bold'>В</text></svg>" />
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem;
+      --radius-lg: 0.75rem; --radius-xl: 1rem; --radius-full: 9999px;
+      --font-body: 'General Sans', system-ui, -apple-system, sans-serif;
+      --color-bg: #f7f6f2; --color-surface: #fbfbf9; --color-surface-2: #f1efe9;
+      --color-border: #d9d4ca; --color-text: #201d17; --color-muted: #66645e;
+      --color-primary: #01696f; --color-primary-2: #0c4e54;
+      --color-good: #2e6b1f; --color-good-bg: #dcead5;
+      --color-bad: #9e244a; --color-bad-bg: #f1d7df;
+      --shadow: 0 10px 30px rgba(25, 20, 12, 0.08);
+      --progress-height: 0.5rem;
+    }
+    [data-theme="dark"] {
+      --color-bg: #171614; --color-surface: #1d1b19; --color-surface-2: #252321;
+      --color-border: #3c3935; --color-text: #ece7df; --color-muted: #a39c92;
+      --color-primary: #4f98a3; --color-primary-2: #74b8c1;
+      --color-good: #9dd580; --color-good-bg: #23321e;
+      --color-bad: #ef8dac; --color-bad-bg: #41212a;
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.28);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font-body); font-size: var(--text-base); background: var(--color-bg); color: var(--color-text); line-height: 1.55; }
+    button, input, select { font: inherit; }
+    .app { max-width: 1180px; margin: 0 auto; padding: var(--space-6); display: flex; flex-direction: column; min-height: 100vh; }
+    .topbar { display: flex; justify-content: space-between; gap: var(--space-4); align-items: flex-start; flex-wrap: wrap; margin-bottom: var(--space-6); }
+    .logo { display: flex; align-items: center; gap: var(--space-3); }
+    .mark { width: 42px; height: 42px; border-radius: 12px; background: linear-gradient(135deg, var(--color-primary), var(--color-primary-2)); display: grid; place-items: center; color: #fff; font-weight: 700; }
+    h1 { margin: 0; font-size: var(--text-xl); line-height: 1.08; }
+    .muted { color: var(--color-muted); }
+    .panel { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-xl); box-shadow: var(--shadow); }
+    .controls { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--space-4); padding: var(--space-5); margin-bottom: var(--space-5); }
+    .control { grid-column: span 3; } .wide { grid-column: span 6; }
+    .label { display: block; font-size: var(--text-sm); color: var(--color-muted); margin-bottom: var(--space-2); }
+    .field, .select { width: 100%; padding: 0.9rem 1rem; border-radius: var(--radius-lg); border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text); }
+    .actions, .footer-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+    .btn { border: 0; border-radius: var(--radius-lg); padding: 0.9rem 1.1rem; cursor: pointer; min-height: 44px; transition: background 0.2s; }
+    .btn-primary { background: var(--color-primary); color: #fff; }
+    .btn-secondary { background: var(--color-surface-2); color: var(--color-text); border: 1px solid var(--color-border); }
+    .btn-warning { background: #e07b39; color: #fff; border: 1px solid #c7672b; }
+    .stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-4); margin-bottom: var(--space-5); }
+    .stat { padding: var(--space-4); } .stat b { display: block; font-size: var(--text-lg); margin-top: 0.25rem; }
+    .question-card { padding: var(--space-5); }
+    .question-head { display: flex; justify-content: space-between; gap: var(--space-3); align-items: flex-start; flex-wrap: wrap; margin-bottom: var(--space-4); }
+    .badge { display: inline-flex; align-items: center; padding: 0.4rem 0.7rem; border-radius: var(--radius-full); background: var(--color-surface-2); border: 1px solid var(--color-border); font-size: var(--text-sm); }
+    .question-text { font-size: var(--text-lg); margin: 0 0 var(--space-5); }
+    .answers, .result-list { display: grid; gap: var(--space-3); }
+    .option { width: 100%; text-align: left; padding: 1rem; border-radius: var(--radius-lg); border: 1px solid var(--color-border); background: var(--color-bg); color: var(--color-text); cursor: pointer; }
+    .option:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+    .option.correct { background: var(--color-good-bg); border-color: var(--color-good); }
+    .option.wrong { background: var(--color-bad-bg); border-color: var(--color-bad); }
+    .feedback { margin-top: var(--space-5); padding: var(--space-4); border-radius: var(--radius-lg); border: 1px solid var(--color-border); background: var(--color-surface-2); }
+    .feedback.good { background: var(--color-good-bg); border-color: var(--color-good); }
+    .feedback.bad { background: var(--color-bad-bg); border-color: var(--color-bad); }
+    .result-item { padding: var(--space-4); border-radius: var(--radius-lg); border: 1px solid var(--color-border); background: var(--color-surface-2); }
+    .tiny { font-size: var(--text-sm); }
+    .hidden { display: none !important; }
+    .footer { margin-top: auto; padding-top: var(--space-6); text-align: center; color: var(--color-muted); font-size: var(--text-sm); display: flex; flex-direction: column; gap: 0.35rem; }
+    .footer a { color: var(--color-primary); text-decoration: none; }
+    .progress-container { margin-bottom: var(--space-4); }
+    .progress-bar { width: 100%; height: var(--progress-height); background: var(--color-surface-2); border-radius: var(--radius-full); overflow: hidden; border: 1px solid var(--color-border); }
+    .progress-fill { height: 100%; background: var(--color-primary); border-radius: var(--radius-full); transition: width 0.25s ease; }
+    @media (max-width: 1000px) {
+      .control, .wide { grid-column: span 6; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .app { padding: var(--space-4); }
+      .control, .wide { grid-column: span 12; }
+      .stats { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="logo"><div class="mark">В</div><div><h1>Тренажёр по работам на высоте</h1><div class="muted">По билетам, темам и с перемешиванием ответов</div></div></div>
+    <button class="btn btn-secondary" id="themeToggle">Тема</button>
+  </div>
+  <section class="panel controls">
+    <div class="control"><label class="label" for="mode">Режим</label><select id="mode" class="select"><option value="training">Тренировка</option><option value="exam">Экзамен</option></select></div>
+    <div class="control"><label class="label" for="scope">Источник вопросов</label><select id="scope" class="select"><option value="all">Вся база</option><option value="ticket">По билету</option><option value="theme">По теме</option></select></div>
+    <div class="control"><label class="label" for="ticketSelect">Билет</label><select id="ticketSelect" class="select"></select></div>
+    <div class="control"><label class="label" for="themeSelect">Тема</label><select id="themeSelect" class="select"></select></div>
+    <div class="control"><label class="label" for="questionCount">Вопросов в экзамене</label><input id="questionCount" class="field" type="number" min="5" value="20"></div>
+    <div class="control"><label class="label" for="passScore">Порог сдачи, %</label><input id="passScore" class="field" type="number" min="1" max="100" value="80"></div>
+    <div class="control"><label class="label" for="search">Поиск</label><input id="search" class="field" type="text" placeholder="По тексту вопроса или ответа"></div>
+    <div class="control"><label class="label" for="shuffleAnswers">Ответы</label><select id="shuffleAnswers" class="select"><option value="off">Как в документе</option><option value="on">Перемешивать</option></select></div>
+    <div class="control wide"><span class="label">Действия</span><div class="actions"><button class="btn btn-primary" id="startBtn">Начать</button><button class="btn btn-secondary" id="randomTrainBtn">Случайный вопрос</button><button class="btn btn-secondary" id="restartBtn">Сбросить</button><button class="btn btn-secondary" id="downloadJsonBtn">Скачать JSON</button><button class="btn btn-warning hidden" id="retryMistakesBtn">Ошибки</button></div></div>
+  </section>
+  <section class="stats">
+    <div class="panel stat"><span class="muted tiny">Всего в выборке</span><b id="totalCount">0</b></div>
+    <div class="panel stat"><span class="muted tiny">Текущий номер</span><b id="currentIndex">—</b></div>
+    <div class="panel stat"><span class="muted tiny">Правильных</span><b id="correctCount">0</b></div>
+    <div class="panel stat"><span class="muted tiny">Таймер / результат</span><b id="timerBox">00:00</b></div>
+    <div class="panel stat"><span class="muted tiny">Фильтр</span><b id="scopeInfo">Вся база</b></div>
+  </section>
+  <section class="panel question-card">
+    <div class="question-head">
+      <div class="badge" id="modeBadge">Режим: тренировка</div>
+      <div class="badge" id="questionBadge">Вопрос не выбран</div>
+    </div>
+    <div class="progress-container" id="progressContainer">
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+    <p class="question-text" id="questionText">Нажми «Начать», чтобы открыть вопросы. Клавиши 1-4 для выбора ответа, пробел — далее.</p>
+    <div class="answers" id="answers"></div>
+    <div id="feedback"></div>
+    <div class="footer-actions" style="margin-top:1.25rem;">
+      <button class="btn btn-primary hidden" id="nextBtn">Следующий вопрос (пробел)</button>
+      <button class="btn btn-secondary hidden" id="finishBtn">Завершить экзамен</button>
+    </div>
+  </section>
+  <section class="panel question-card hidden" id="resultsCard" style="margin-top:1.25rem;">
+    <h2 style="margin:0 0 .5rem;font-size:var(--text-lg);">Результаты</h2>
+    <div class="muted" id="resultsSummary"></div>
+    <div class="result-list" id="resultList" style="margin-top:1rem;"></div>
+  </section>
+  <div class="footer">
+    <span>© Rudenko D.E. 2026</span>
+    <span>Обратная связь: <a href="mailto:d.e.rudenko@gmail.com">d.e.rudenko@gmail.com</a></span>
+    <span class="muted">Приложение предоставляется «как есть» для самоподготовки.<br>Актуальность правил и норм всегда проверяйте по официальным источникам.</span>
+  </div>
+</div>
+<script>
+// ====== PWA: Service Worker + Blob-манифест ======
+(function setupPWA() {
+  if ('serviceWorker' in navigator) {
+    const swCode = `
+      const CACHE = 'height-trainer-v1';
+      self.addEventListener('install', e => {
+        e.waitUntil(
+          caches.open(CACHE).then(cache => cache.addAll(['./']))
+        );
+      });
+      self.addEventListener('fetch', e => {
+        e.respondWith(
+          caches.match(e.request).then(resp => resp || fetch(e.request))
+        );
+      });
+    `;
+    const blob = new Blob([swCode], { type: 'application/javascript' });
+    const swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl, { scope: './' }).catch(err => console.warn('SW registration failed', err));
+
+    const manifest = {
+      name: "Тренажёр по работам на высоте",
+      short_name: "Высота",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#f7f6f2",
+      theme_color: "#01696f",
+      icons: [{
+        src: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2301696f'/><text x='50' y='68' font-family='system-ui' font-size='52' fill='white' text-anchor='middle' font-weight='bold'>В</text></svg>",
+        sizes: "192x192",
+        type: "image/svg+xml"
+      }]
+    };
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    const manifestUrl = URL.createObjectURL(manifestBlob);
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = manifestUrl;
+    document.head.appendChild(link);
+  }
+})();
+
+// ====== Данные вопросов (все 100) ======
+const QUESTION_BANK = [
+  {"id":1,"question":"Дайте определение термину \"Защитное ограждение\" в соответствии с Правилами по охране труда при выполнении работ на высоте:","options":["Предохранительное ограждение, предназначенное для обозначения опасной зоны, в пределах которой имеется опасность.","Ограждение, служащее для предотвращения падения работающего.","Предохранительное ограждение, служащее для предотвращения непреднамеренного доступа работающего к границе перепада по высоте.","Ограждение рабочих мест на высоте и проходов к ним, конструкции которого расположены в вертикальной плоскости, служащее для предотвращения падения работающего."],"correctIndex":2,"explanation":"п. 4 Правил по охране труда при выполнении работ на высоте","theme":"Термины и определения","ticket":1},
+  {"id":2,"question":"Дайте определение термину \"Площадка рабочая\" в соответствии с Правилами по охране труда при выполнении работ на высоте:","options":["Горизонтальная поверхность с защитным ограждением, закрепленная на конструкции, применяемая в процессе работ на высоте для размещения работающих, материалов, инструментов и приспособлений в зоне производства работ.","Опорная система обеспечения безопасности работ на высоте, предназначенная для предотвращения свободного падения с высоты.","Горизонтальная поверхность с системой обеспечения безопасности работ на высоте, состоящей из отдельных компонентов.","Горизонтальная поверхность с предохранительным ограждением, предназначенным для обозначения опасной зоны, в пределах которой имеется опасность."],"correctIndex":0,"explanation":"п. 4 Правил по охране труда при выполнении работ на высоте","theme":"Термины и определения","ticket":1},
+  {"id":3,"question":"Работающий выполняет работы на расстоянии менее 2 м от не огражденного перепада по высоте. Начиная с какой величины этого перепада по высоте данные работы будут считаться работами на высоте?","options":["2,25 м.","3,0 м.","5,0 м.","1,8 м."],"correctIndex":3,"explanation":"п. 4 Правил по охране труда при выполнении работ на высоте","theme":"Термины и определения","ticket":1},
+  {"id":4,"question":"Работающий выполняет работу недалеко от не огражденного перепада по высоте 1,8 м и более. На каком минимальном расстоянии от этого перепада по высоте он может работать, чтобы данная работа не относилась к работам на высоте?","options":["1 м.","1,3 м.","2 м.","0,8 м."],"correctIndex":2,"explanation":"п. 4 Правил по охране труда при выполнении работ на высоте","theme":"Термины и определения","ticket":1},
+  {"id":5,"question":"К работам на высоте приравнивается подъем работающего на высоту более 5 м и его спуск с высоты более 5 м по лестнице, ...","options":["... которая не имеет перил и поручней.","... угол наклона которой к горизонтальной поверхности составляет более 75 °.","... которая не подвергалась испытаниям статической нагрузкой.","... которая установлена снаружи здания (сооружения)."],"correctIndex":1,"explanation":"п. 4 Правил по охране труда при выполнении работ на высоте","theme":"Термины и определения","ticket":1},
+  {"id":6,"question":"Дайте определение термину \"Сигнальное ограждение\" в соответствии с Правилами по охране труда при выполнении работ на высоте:","options":["Предохранительное ограждение, предназначенное для обозначения опасной зоны, в пределах которой имеется опасность.","Ограждение рабочих мест на высоте и проходов к ним, конструкции которого расположены в вертикальной плоскости, служащее для предотвращения падения работающего.","Ограждение, служащее для предотвращения непреднамеренного доступа работающего к границе перепада по высоте.","Ограждение, оборудованное сигнализацией о попытке проникновения через него."],"correctIndex":0,"explanation":"п. 4 Правил по охране труда при выполнении работ на высоте","theme":"Термины и определения","ticket":1},
+  {"id":7,"question":"Дайте определение термину \"Удерживающая система\" в соответствии с Правилами по охране труда при выполнении работ на высоте:","options":["Система обеспечения безопасности работ на высоте, состоящая из отдельных компонентов - средств индивидуальной защиты от падения с высоты, препятствующая приближению пользователя к местам, в которых существует риск падения с высоты.","Система удержания работающего на заданной высоте, препятствующая падению с высоты.","Система обеспечения безопасности работ на высоте, позволяющая работающему занять или покинуть рабочее место с применением рабочего и страховочного канатов.","Система обеспечения безопасности работ на высоте, позволяющая работающему занять рабочее место с применением рабочего и страховочного канатов, присоединенных отдельно друг от друга к анкерным точкам."],"correctIndex":0,"explanation":"п. 4 Правил по охране труда при выполнении работ на высоте","theme":"Термины и определения","ticket":1},
+  {"id":8,"question":"Что из указанного ниже относится к вредным и (или) опасным производственным факторам, воздействие которых возможно на работающих при выполнении работ на высоте?","options":["Наличие острых кромок у элементов конструкции, и связанное с этим возможное повреждение средств индивидуальной защиты от падения с высоты.","Расположение рабочего места на высоте 1,8 м и выше относительно поверхности земли (пола, настила, воды) или над пространством, глубиной 1,8 м и ниже относительно поверхности земли, и связанное с этим возможное падение работающего или падение предметов на работающего.","Повышенная или пониженная температура, повышенная влажность и подвижность воздуха рабочей зоны; подвижные части производственного оборудования; недостаточная освещенность рабочей зоны; психофизиологические перегрузки.","Всё, что указано в других вариантах ответа."],"correctIndex":3,"explanation":"п. 8 Правил по охране труда при выполнении работ на высоте","theme":"Опасные факторы и условия","ticket":1},
+  {"id":9,"question":"Что из указанного ниже относится к вредным и (или) опасным производственным факторам, воздействие которых возможно на работающего при выполнении работ на высоте по очистке крыши здания, сооружения от снега, наледи (сосулек) в соответствии с Правилами по охране труда при выполнении работ на высоте?","options":["Покрытие крыши, не рассчитанное на нагрузки от веса работающих; падение снега, наледи (сосулек) на работающего и иных лиц.","Скользкая или мокрая поверхность при выполнении работ на крыше.","Уклон крыши более 20 °.","Всё, что указано в других вариантах ответа."],"correctIndex":3,"explanation":"п. 8 Правил по охране труда при выполнении работ на высоте","theme":"Опасные факторы и условия","ticket":1},
+  {"id":10,"question":"Что из указанного ниже относится к вредным и (или) опасным производственным факторам, воздействие которых возможно на работающего при выполнении работ на дымовых трубах в соответствии с Правилами по охране труда при выполнении работ на высоте?","options":["Всё, что указано в других вариантах ответа.","Опасность отравления из-за наличия газов, аэрозолей, в том числе дыма от действующих дымовых труб.","Высокие ветровые нагрузки.","Потеря прочности стационарно установленных лестниц, площадок, настилов, наружных трапов, металлических скоб, вмонтированных в ствол дымовой трубы."],"correctIndex":0,"explanation":"п. 8 Правил по охране труда при выполнении работ на высоте","theme":"Опасные факторы и условия","ticket":1},
+  // ... вставьте полный массив вопросов с id от 11 до 99 ...
+  {"id":100,"question":"В каких случаях допускается работа на высоте над поверхностью воды в одиночку?","options":["В случае, если работы выполняются над поверхностными водными объектами, имеющими береговую линию, или на расстоянии ближе 2 м от береговой линии.","В случае обеспечения работающего спасательными средствами и принятия мер по предупреждению падения работающего в воду.","Работа над поверхностью воды в одиночку не допускается.","В случае, когда работающий умеет плавать, что подтверждается соответствующим документом, например, свидетельством о присвоении спортивного разряда по плаванию или удостоверением спасателя на воде."],"correctIndex":2,"explanation":"п. 161 Правил по охране труда при выполнении работ на высоте","theme":"Прочие вопросы","ticket":10}
+];
+
+// ====== Логика приложения ======
+(function() {
+  const tickets = [...new Set(QUESTION_BANK.map(q => q.ticket))].sort((a,b)=>a-b);
+  const themes = [...new Set(QUESTION_BANK.map(q => q.theme))].sort((a,b)=>a.localeCompare(b,'ru'));
+
+  let audioCtx = null;
+  function getAudioContext() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); return audioCtx; }
+  function playSound(type) {
+    try {
+      const ctx = getAudioContext();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      const now = ctx.currentTime;
+      if (type === 'correct') {
+        osc.frequency.setValueAtTime(880, now);
+        osc.frequency.linearRampToValueAtTime(660, now + 0.08);
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.linearRampToValueAtTime(0, now + 0.12);
+        osc.start(now); osc.stop(now + 0.12);
+      } else {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(200, now);
+        osc.frequency.linearRampToValueAtTime(150, now + 0.2);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.linearRampToValueAtTime(0, now + 0.25);
+        osc.start(now); osc.stop(now + 0.25);
+      }
+    } catch(e) {}
+  }
+
+  let mistakenIds = new Set(JSON.parse(localStorage.getItem('heightWorkMistakes') || '[]'));
+  function saveMistakes() { localStorage.setItem('heightWorkMistakes', JSON.stringify([...mistakenIds])); }
+
+  const state = {
+    mode: 'training', filtered: [...QUESTION_BANK], session: [], index: 0, correct: 0,
+    answered: false, startedAt: null, timer: null, examAnswers: []
+  };
+
+  const el = {
+    mode: document.getElementById('mode'), scope: document.getElementById('scope'),
+    ticketSelect: document.getElementById('ticketSelect'), themeSelect: document.getElementById('themeSelect'),
+    count: document.getElementById('questionCount'), pass: document.getElementById('passScore'),
+    search: document.getElementById('search'), shuffleAnswers: document.getElementById('shuffleAnswers'),
+    total: document.getElementById('totalCount'), current: document.getElementById('currentIndex'),
+    correct: document.getElementById('correctCount'), timer: document.getElementById('timerBox'),
+    scopeInfo: document.getElementById('scopeInfo'), modeBadge: document.getElementById('modeBadge'),
+    questionBadge: document.getElementById('questionBadge'), questionText: document.getElementById('questionText'),
+    answers: document.getElementById('answers'), feedback: document.getElementById('feedback'),
+    nextBtn: document.getElementById('nextBtn'), finishBtn: document.getElementById('finishBtn'),
+    startBtn: document.getElementById('startBtn'), restartBtn: document.getElementById('restartBtn'),
+    randomTrainBtn: document.getElementById('randomTrainBtn'), resultsCard: document.getElementById('resultsCard'),
+    resultList: document.getElementById('resultList'), resultsSummary: document.getElementById('resultsSummary'),
+    themeToggle: document.getElementById('themeToggle'), downloadJsonBtn: document.getElementById('downloadJsonBtn'),
+    retryMistakesBtn: document.getElementById('retryMistakesBtn'),
+    progressFill: document.getElementById('progressFill'), progressContainer: document.getElementById('progressContainer')
+  };
+
+  function updateMistakeButtonVisibility() { el.retryMistakesBtn.classList.toggle('hidden', mistakenIds.size === 0); }
+  updateMistakeButtonVisibility();
+
+  function populateSelects() {
+    el.ticketSelect.innerHTML = tickets.map(n => `<option value="${n}">Билет ${n}</option>`).join('');
+    el.themeSelect.innerHTML = themes.map(t => `<option value="${t}">${t}</option>`).join('');
+  }
+
+  function shuffle(arr) { const a=[...arr]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+  function formatTime(ms){ const total=Math.max(0,Math.floor(ms/1000)); const m=String(Math.floor(total/60)).padStart(2,'0'); const s=String(total%60).padStart(2,'0'); return `${m}:${s}`; }
+
+  function withShuffledOptions(question) {
+    if (el.shuffleAnswers.value !== 'on') return { ...question, viewOptions: [...question.options], viewCorrectIndex: question.correctIndex };
+    const indexed = question.options.map((text,idx) => ({text,idx}));
+    const mixed = shuffle(indexed);
+    return { ...question, viewOptions: mixed.map(x=>x.text), viewCorrectIndex: mixed.findIndex(x=>x.idx === question.correctIndex) };
+  }
+
+  function updateFilter() {
+    const q = el.search.value.trim().toLowerCase();
+    let pool = [...QUESTION_BANK];
+    if (el.scope.value === 'ticket') {
+      const t = Number(el.ticketSelect.value || tickets[0]);
+      pool = pool.filter(item => item.ticket === t);
+      el.scopeInfo.textContent = `Билет ${t}`;
+    } else if (el.scope.value === 'theme') {
+      const theme = el.themeSelect.value || themes[0];
+      pool = pool.filter(item => item.theme === theme);
+      el.scopeInfo.textContent = theme;
+    } else {
+      el.scopeInfo.textContent = 'Вся база';
+    }
+    state.filtered = pool.filter(item =>
+      !q || (`${item.id} ${item.question} ${item.options.join(' ')} ${item.explanation} ${item.theme}`).toLowerCase().includes(q)
+    );
+    el.total.textContent = state.filtered.length;
+    el.ticketSelect.disabled = el.scope.value !== 'ticket';
+    el.themeSelect.disabled = el.scope.value !== 'theme';
+  }
+
+  function setMode() { state.mode = el.mode.value; el.modeBadge.textContent = `Режим: ${state.mode === 'training' ? 'тренировка' : 'экзамен'}`; }
+  function stopTimer(){ if(state.timer) clearInterval(state.timer); state.timer = null; }
+  function startTimer(){ stopTimer(); state.startedAt = Date.now(); state.timer = setInterval(() => { el.timer.textContent = formatTime(Date.now() - state.startedAt); }, 250); }
+
+  function updateProgress() {
+    const total = state.session.length;
+    const current = state.index + 1;
+    const percent = total ? Math.round((current / total) * 100) : 0;
+    el.progressFill.style.width = `${percent}%`;
+    el.progressContainer.classList.toggle('hidden', total === 0);
+  }
+
+  function renderQuestion() {
+    const item = state.session[state.index];
+    if (!item) return;
+    state.answered = false;
+    el.resultsCard.classList.add('hidden');
+    el.feedback.innerHTML = '';
+    el.nextBtn.classList.add('hidden');
+    el.finishBtn.classList.toggle('hidden', state.mode !== 'exam');
+    el.questionBadge.textContent = `Вопрос ${item.id} • билет ${item.ticket} • ${item.theme} • ${state.index + 1} / ${state.session.length}`;
+    el.questionText.textContent = item.question;
+    el.current.textContent = `${state.index + 1} / ${state.session.length}`;
+    el.correct.textContent = state.correct;
+    el.answers.innerHTML = '';
+    item.viewOptions.forEach((option, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'option';
+      btn.innerHTML = `<strong>${idx + 1}.</strong> ${option}`;
+      btn.addEventListener('click', () => answerQuestion(idx));
+      el.answers.appendChild(btn);
+    });
+    updateProgress();
+  }
+
+  function answerQuestion(choice) {
+    if (state.answered) return;
+    const item = state.session[state.index];
+    state.answered = true;
+    const buttons = [...el.answers.querySelectorAll('.option')];
+    buttons.forEach((btn, idx) => {
+      btn.disabled = true;
+      if (idx === item.viewCorrectIndex) btn.classList.add('correct');
+      if (idx === choice && idx !== item.viewCorrectIndex) btn.classList.add('wrong');
+    });
+    const ok = choice === item.viewCorrectIndex;
+    playSound(ok ? 'correct' : 'wrong');
+    if (ok) {
+      state.correct += 1;
+      if (mistakenIds.has(item.id)) { mistakenIds.delete(item.id); saveMistakes(); updateMistakeButtonVisibility(); }
+    } else {
+      if (!mistakenIds.has(item.id)) { mistakenIds.add(item.id); saveMistakes(); updateMistakeButtonVisibility(); }
+    }
+    el.correct.textContent = state.correct;
+    if (state.mode === 'training') {
+      const msg = document.createElement('div');
+      msg.className = `feedback ${ok ? 'good' : 'bad'}`;
+      msg.innerHTML = `<div><strong>${ok ? 'Верно' : 'Неверно'}</strong></div><div>Правильный ответ: ${item.viewCorrectIndex + 1}. ${item.viewOptions[item.viewCorrectIndex]}</div><div class="muted" style="margin-top:.5rem;">${item.explanation}</div>`;
+      el.feedback.innerHTML = '';
+      el.feedback.appendChild(msg);
+      el.nextBtn.classList.remove('hidden');
+    } else {
+      state.examAnswers.push({
+        id: item.id, ticket: item.ticket, theme: item.theme, question: item.question,
+        chosen: choice, correct: item.viewCorrectIndex, options: item.viewOptions, explanation: item.explanation
+      });
+      if (state.index < state.session.length - 1) { setTimeout(nextQuestion, 250); } else { finishExam(); }
+    }
+  }
+
+  function nextQuestion() {
+    if (state.index < state.session.length - 1) { state.index += 1; renderQuestion(); }
+    else if (state.mode === 'training') { state.session = shuffle(state.filtered).map(withShuffledOptions); state.index = 0; renderQuestion(); }
+  }
+
+  function startSession(randomSingle = false) {
+    updateFilter(); setMode();
+    if (!state.filtered.length) { el.questionText.textContent = 'По вашему фильтру вопросы не найдены.'; el.answers.innerHTML = ''; return; }
+    stopTimer(); state.correct = 0; state.index = 0; state.examAnswers = []; el.correct.textContent = '0';
+    if (state.mode === 'training') {
+      const base = randomSingle ? [state.filtered[Math.floor(Math.random() * state.filtered.length)]] : shuffle(state.filtered);
+      state.session = base.map(withShuffledOptions);
+      el.timer.textContent = '∞';
+    } else {
+      const count = Math.min(Math.max(parseInt(el.count.value || '20', 10), 1), state.filtered.length);
+      state.session = shuffle(state.filtered).slice(0, count).map(withShuffledOptions);
+      startTimer();
+    }
+    renderQuestion();
+  }
+
+  function startMistakeSession() {
+    el.mode.value = 'training'; setMode();
+    const mistakeQuestions = QUESTION_BANK.filter(q => mistakenIds.has(q.id));
+    if (mistakeQuestions.length === 0) { alert('Нет ошибочных вопросов для повторения.'); return; }
+    state.filtered = mistakeQuestions; el.scope.value = 'all'; el.search.value = ''; updateFilter();
+    state.filtered = mistakeQuestions; el.total.textContent = state.filtered.length; el.scopeInfo.textContent = 'Ошибки';
+    state.correct = 0; state.index = 0; state.examAnswers = []; el.correct.textContent = '0';
+    state.session = shuffle(state.filtered).map(withShuffledOptions);
+    el.timer.textContent = '∞'; stopTimer();
+    renderQuestion();
+  }
+
+  function finishExam() {
+    stopTimer();
+    const total = state.session.length;
+    const percent = total ? Math.round((state.correct / total) * 100) : 0;
+    const pass = parseInt(el.pass.value || '80', 10);
+    el.timer.textContent = `${percent}%`;
+    el.resultsCard.classList.remove('hidden');
+    el.resultsSummary.textContent = `Правильных ответов: ${state.correct} из ${total}. Результат: ${percent}%. ${percent >= pass ? 'Экзамен сдан.' : 'Экзамен не сдан.'}`;
+    el.resultList.innerHTML = state.examAnswers.map(item =>
+      `<div class="result-item"><div><strong>Вопрос ${item.id}</strong> • билет ${item.ticket} • ${item.theme}</div><div style="margin:.35rem 0 .5rem;">${item.question}</div><div class="tiny">Ваш ответ: ${item.chosen + 1}. ${item.options[item.chosen] || '—'}</div><div class="tiny">Правильный ответ: ${item.correct + 1}. ${item.options[item.correct]}</div><div class="muted tiny" style="margin-top:.35rem;">${item.explanation}</div></div>`
+    ).join('');
+  }
+
+  function resetAll() {
+    stopTimer(); state.session = []; state.index = 0; state.correct = 0; state.examAnswers = [];
+    el.correct.textContent = '0'; el.current.textContent = '—'; el.timer.textContent = '00:00';
+    el.questionBadge.textContent = 'Вопрос не выбран';
+    el.questionText.textContent = 'Нажми «Начать», чтобы открыть вопросы. Клавиши 1-4 для выбора ответа, пробел — далее.';
+    el.answers.innerHTML = ''; el.feedback.innerHTML = ''; el.nextBtn.classList.add('hidden');
+    el.finishBtn.classList.add('hidden'); el.resultsCard.classList.add('hidden');
+    updateProgress(); updateFilter();
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+    const key = e.key;
+    if (key >= '1' && key <= '4') {
+      e.preventDefault();
+      const idx = parseInt(key) - 1;
+      const buttons = el.answers.querySelectorAll('.option');
+      if (buttons.length > idx && !state.answered) buttons[idx].click();
+    } else if (key === ' ' || key === 'Space' || key === 'Enter') {
+      e.preventDefault();
+      if (state.answered && state.mode === 'training' && !el.nextBtn.classList.contains('hidden')) el.nextBtn.click();
+    }
+  });
+
+  populateSelects();
+  el.mode.addEventListener('change', () => { setMode(); resetAll(); });
+  el.scope.addEventListener('change', updateFilter);
+  el.ticketSelect.addEventListener('change', updateFilter);
+  el.themeSelect.addEventListener('change', updateFilter);
+  el.search.addEventListener('input', updateFilter);
+  el.shuffleAnswers.addEventListener('change', resetAll);
+  el.startBtn.addEventListener('click', () => startSession(false));
+  el.randomTrainBtn.addEventListener('click', () => { el.mode.value = 'training'; setMode(); startSession(true); });
+  el.restartBtn.addEventListener('click', resetAll);
+  el.nextBtn.addEventListener('click', nextQuestion);
+  el.finishBtn.addEventListener('click', finishExam);
+  el.retryMistakesBtn.addEventListener('click', startMistakeSession);
+  el.downloadJsonBtn.addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(QUESTION_BANK, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+    a.download = 'questions.json'; a.click(); URL.revokeObjectURL(a.href);
+  });
+  el.themeToggle.addEventListener('click', () => {
+    const root = document.documentElement;
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('heightWorkTheme', next);
+  });
+  const savedTheme = localStorage.getItem('heightWorkTheme');
+  if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+  updateFilter(); setMode(); resetAll();
+})();
+</script>
+</body>
+</html>
